@@ -184,9 +184,10 @@ export class SynDoc {
 
   public async leaveSession() {
     if (this.session) {
-      this.session.leaveSession();
+      const session = this.session;
       this.session = null;
       this.participants.set(null);
+      await session.leaveSession();
     }
   }
 
