@@ -2,7 +2,14 @@ import { isEqual } from 'lodash';
 import { derived } from 'svelte/store';
 
 import { get, pipe, toPromise, writable } from '@holochain-open-dev/stores';
-import { DocumentStore, SessionStore, SynStore, WorkspaceStore } from '@holochain-syn/core';
+import type { EntryRecord } from '@holochain-open-dev/utils';
+import {
+  type Commit,
+  DocumentStore,
+  SessionStore,
+  SynStore,
+  WorkspaceStore,
+} from '@holochain-syn/core';
 import { decodeHashFromBase64, encodeHashToBase64 } from '@holochain/client';
 
 import clients from '~/clients';
@@ -193,6 +200,18 @@ export class SynDoc {
 
   public inSession() {
     return !!this.session;
+  }
+
+  /** The current state, with a session's uncommitted changes, and the workspace tip, for search. */
+  public async searchState(): Promise<[any, EntryRecord<Commit> | undefined]> {
+    const state = get(this.state) ?? (await toPromise(this.workspace.latestState));
+    let tip: EntryRecord<Commit> | undefined;
+    try {
+      tip = await toPromise(this.workspace.tip);
+    } catch (e) {
+      console.warn('Could not read the tip of a game', e);
+    }
+    return [state, tip];
   }
 
   public async change(updateFn: (state: any, ephState: any) => void, force: boolean = false) {
