@@ -4,6 +4,7 @@ import { derived, get, type Readable, writable } from 'svelte/store';
 
 import SimplerSyn from '~/center/lib/SimplerSyn';
 import clients from '~/clients';
+import { setMainSyn } from '~/gameSource';
 
 import { createGameSpaceSynStore, type GameSpaceSyn } from './gameSpaceStore';
 import { initialState } from './grammar';
@@ -57,6 +58,7 @@ export function createRootStore() {
     migration,
     VERSION,
   );
+  setMainSyn(simplerSyn);
 
   async function createGameSpace(from: Partial<GameSpace> = {}) {
     const doc = await simplerSyn.createDoc({ ...initialState(clients.agentKeyB64), ...from });
